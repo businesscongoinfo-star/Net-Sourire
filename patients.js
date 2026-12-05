@@ -327,6 +327,14 @@ chargerPatients();
 
 }
 
+const compteur=document.getElementById("totalPatients");
+
+if(compteur){
+
+chargerStatistiquesPatients();
+
+}
+
 }
 
 );
@@ -504,6 +512,27 @@ adresse=document.getElementById("adresse").value.trim();
 }
 
 
+const form=document.getElementById("patientForm");
+const patientIdModif=form&&form.dataset?form.dataset.patientId:"";
+
+if(patientIdModif){
+
+// Mode modification (standalone) : mise a jour du patient existant
+await updateDoc(doc(db,"patients",patientIdModif),{
+nom:nom,
+telephone:telephone,
+email:email,
+naissance:naissance,
+sexe:sexe,
+profession:profession,
+adresse:adresse,
+dateModification:serverTimestamp()
+});
+
+alert("✅ Patient modifie avec succes.");
+
+}else{
+
 await addDoc(
 collection(db,"patients"),
 {
@@ -518,7 +547,21 @@ dateCreation:serverTimestamp()
 }
 );
 
-alert("✅ Patient enregistré avec succès.");
+alert("✅ Patient enregistre avec succes.");
+
+}
+
+if(estStandalone && form){
+
+form.dataset.patientId="";
+
+}
+
+if(estStandalone){
+
+fermerModalStandalone("patientModal");
+
+}
 
 if(estStandalone){
 
@@ -688,13 +731,13 @@ document
 e.preventDefault();
 
 await updateDoc(ref,{
-nom:nom.value,
-telephone:telephone.value,
-email:email.value,
-naissance:naissance.value,
-sexe:sexe.value,
-profession:profession.value,
-adresse:adresse.value
+nom:document.getElementById("nom").value.trim(),
+telephone:document.getElementById("telephone").value.trim(),
+email:document.getElementById("email").value.trim(),
+naissance:document.getElementById("naissance").value,
+sexe:document.getElementById("sexe").value,
+profession:document.getElementById("profession").value.trim(),
+adresse:document.getElementById("adresse").value.trim()
 });
 
 alert("✅ Patient modifié.");
@@ -943,9 +986,9 @@ onclick="ouvrirModulePatients()">
 
 `;
 
-chargerHistorique(id);
+if(typeof chargerHistorique==="function"){ chargerHistorique(id); }
 
-chargerRadiographies(id);
+if(typeof chargerRadiographies==="function"){ chargerRadiographies(id); }
 
 }
 
@@ -1388,29 +1431,8 @@ lien.click();
 // SYNCHRONISATION FIREBASE
 // ===============================
 
-onSnapshot(
-collection(db,"patients"),
-()=>{
-
-const table=document.getElementById("patientsTable");
-
-if(table){
-
-chargerPatients();
-
-}
-
-const compteur=document.getElementById("totalPatients");
-
-if(compteur){
-
-chargerStatistiquesPatients();
-
-}
-
-}
-
-);
+// RAFRAÎCHISSEMENT TEMPS RÉEL
+// (synchronisation complete declaree une seule fois, plus haut dans le module);
 
 // ===============================
 // INITIALISATION
@@ -1449,6 +1471,48 @@ const croixDetails=document.getElementById("closePatientDetails");
 if(croixDetails) croixDetails.addEventListener("click",()=>fermer("patientDetails"));
 
 }
+
+// ==========================================
+// ACCES RAPIDE (page standalone patients.html)
+// Ouvre les modules correspondants avec le patient selectionne
+// ==========================================
+
+// Ces pages n'utilisent pas le systeme de modules (dashboard), on les ouvre
+// avec le patientId en parametre pour un remorquage direct du formulaire.
+
+window.nouvelleOrdonnance = function(patientId){
+
+if(!patientId){ alert("Veuillez selectionner un patient."); return; }
+
+window.open(`ordonnance.html?patientId=${encodeURIComponent(patientId)}`,"_blank");
+
+};
+
+window.nouvelleFacture = function(patientId){
+
+if(!patientId){ alert("Veuillez selectionner un patient."); return; }
+
+window.open(`facture.html?patientId=${encodeURIComponent(patientId)}`,"_blank");
+
+};
+
+window.nouveauTraitement = function(patientId){
+
+if(!patientId){ alert("Veuillez selectionner un patient."); return; }
+
+// Pas de page standalone pour l'odontogramme : on ouvre le dashboard
+window.open(`dashboard.html?patientId=${encodeURIComponent(patientId)}`,"_blank");
+
+};
+
+window.ajouterRadiographie = function(patientId){
+
+if(!patientId){ alert("Veuillez selectionner un patient."); return; }
+
+// Pas de page standalone pour les radiographies : on ouvre le dashboard
+window.open(`dashboard.html?patientId=${encodeURIComponent(patientId)}`,"_blank");
+
+};
 
 // ==========================================
 // FIN DU MODULE PATIENTS

@@ -2661,7 +2661,7 @@ async function chargerParametres(){
 
 try{
 
-const snap=await getDoc(doc(db,"parametres","cabinet"));
+const snap=await getDoc(doc(db,"configuration","cabinet"));
 
 if(snap.exists()){
 
@@ -2669,15 +2669,15 @@ const d=snap.data();
 
 if(d.nomCabinet) document.getElementById("paramNomCabinet").value=d.nomCabinet;
 
-if(d.nomDentiste) document.getElementById("paramNomDentiste").value=d.nomDentiste;
+if(d.responsable) document.getElementById("paramNomDentiste").value=d.responsable;
 
-if(d.telephone) document.getElementById("paramTelephone").value=d.telephone;
+if(d.telephoneCabinet) document.getElementById("paramTelephone").value=d.telephoneCabinet;
 
-if(d.email) document.getElementById("paramEmail").value=d.email;
+if(d.emailCabinet) document.getElementById("paramEmail").value=d.emailCabinet;
 
-if(d.adresse) document.getElementById("paramAdresse").value=d.adresse;
+if(d.adresseCabinet) document.getElementById("paramAdresse").value=d.adresseCabinet;
 
-if(d.description) document.getElementById("paramDescription").value=d.description;
+if(d.descriptionCabinet) document.getElementById("paramDescription").value=d.descriptionCabinet;
 
 }
 
@@ -2695,19 +2695,19 @@ e.preventDefault();
 
 try{
 
-await setDoc(doc(db,"parametres","cabinet"),{
+await setDoc(doc(db,"configuration","cabinet"),{
 
 nomCabinet:document.getElementById("paramNomCabinet").value.trim(),
 
-nomDentiste:document.getElementById("paramNomDentiste").value.trim(),
+responsable:document.getElementById("paramNomDentiste").value.trim(),
 
-telephone:document.getElementById("paramTelephone").value.trim(),
+telephoneCabinet:document.getElementById("paramTelephone").value.trim(),
 
-email:document.getElementById("paramEmail").value.trim(),
+emailCabinet:document.getElementById("paramEmail").value.trim(),
 
-adresse:document.getElementById("paramAdresse").value.trim(),
+adresseCabinet:document.getElementById("paramAdresse").value.trim(),
 
-description:document.getElementById("paramDescription").value.trim(),
+descriptionCabinet:document.getElementById("paramDescription").value.trim(),
 
 dateModification:serverTimestamp()
 
