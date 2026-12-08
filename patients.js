@@ -145,21 +145,79 @@ orderBy("dateCreation","desc")
 
 const snapshot=await getDocs(q);
 
+// Stockage des patients pour la pagination locale
+allPatients=snapshot.docs.map((d)=>({id:d.id,data:d.data()}));
+
+pagePatient=1;
+
+afficherPatientsPage();
+
+}
+
+// =================
+// PAGINATION DE LA LISTE DES PATIENTS
+// =================
+const PAGE_SIZE=8;
+
+let allPatients=[];
+
+let pagePatient=1;
+
+function afficherPatientsPage(){
+
+const tbody=document.getElementById("patientsTable");
+
+if(!tbody) return;
+
+const total=allPatients.length;
+
+const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+
+if(pagePatient>pages) pagePatient=pages;
+
+if(pagePatient<1) pagePatient=1;
+
+const debut=(pagePatient-1)*PAGE_SIZE;
+
+const sous=allPatients.slice(debut,debut+PAGE_SIZE);
+
 tbody.innerHTML="";
 
-snapshot.forEach((patient)=>{
+if(total===0){
 
-const data=patient.data();
+tbody.innerHTML=`
 
-// En standalone, le tableau a 8 colonnes (N°, Photo, Nom, Téléphone, Sexe, Âge, Date, Actions)
-// En dashboard, le gabarit est créé dynamiquement avec 5 colonnes.
+<tr>
+
+<td colspan="${estStandalone?8:5}" style="text-align:center;padding:30px;">
+
+Aucun patient enregistré.
+
+</td>
+
+</tr>
+
+`;
+
+rendrePagination(total,pages);
+
+return;
+
+}
+
+sous.forEach((p,i)=>{
+
+const data=p.data;
+
+const num=debut+i+1;
+
 if(estStandalone){
 
 tbody.innerHTML+=`
 
 <tr>
 
-<td>${snapshot.indexOf(patient)+1}</td>
+<td>${num}</td>
 
 <td><img src="${data.photo || "images/docteur1.jpg"}" alt="Photo" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"></td>
 
@@ -175,29 +233,11 @@ tbody.innerHTML+=`
 
 <td>
 
-<button
-class="btn btn-success"
-onclick="voirPatient('${patient.id}')">
+<button class="btn btn-success" onclick="voirPatient('${p.id}')">👁 Voir</button>
 
-👁 Voir
+<button class="btn btn-warning" onclick="modifierPatient('${p.id}')">✏ Modifier</button>
 
-</button>
-
-<button
-class="btn btn-warning"
-onclick="modifierPatient('${patient.id}')">
-
-✏ Modifier
-
-</button>
-
-<button
-class="btn btn-danger"
-onclick="supprimerPatient('${patient.id}')">
-
-🗑 Supprimer
-
-</button>
+<button class="btn btn-danger" onclick="supprimerPatient('${p.id}')">🗑 Supprimer</button>
 
 </td>
 
@@ -221,29 +261,11 @@ tbody.innerHTML+=`
 
 <td>
 
-<button
-class="btn btn-success"
-onclick="voirPatient('${patient.id}')">
+<button class="btn btn-success" onclick="voirPatient('${p.id}')">👁 Voir</button>
 
-👁 Voir
+<button class="btn btn-warning" onclick="modifierPatient('${p.id}')">✏ Modifier</button>
 
-</button>
-
-<button
-class="btn btn-warning"
-onclick="modifierPatient('${patient.id}')">
-
-✏ Modifier
-
-</button>
-
-<button
-class="btn btn-danger"
-onclick="supprimerPatient('${patient.id}')">
-
-🗑 Supprimer
-
-</button>
+<button class="btn btn-danger" onclick="supprimerPatient('${p.id}')">🗑 Supprimer</button>
 
 </td>
 
@@ -255,23 +277,82 @@ onclick="supprimerPatient('${patient.id}')">
 
 });
 
-if(snapshot.empty){
-
-tbody.innerHTML=`
-
-<tr>
-
-<td colspan="${estStandalone?8:5}" style="text-align:center;padding:30px;">
-
-Aucun patient enregistré.
-
-</td>
-
-</tr>
-
-`;
+rendrePagination(total,pages);
 
 }
+
+function rendrePagination(total,pages){
+
+const pag=document.getElementById("paginationPatients");
+
+if(!pag){
+
+// En dashboard il n'y a pas de conteneur : on ne pagine pas le tableau recent
+return;
+
+}
+
+if(total===0){ pag.innerHTML=""; return; }
+
+let html="";
+
+html+=`<button class="btn-page" ${pagePatient<=1?"disabled":""} onclick="pagePrecedente()">← Précédent</button>`;
+
+html+=`<span class="page-info">Page ${pagePatient} / ${pages} · ${total} patient${total>1?"s":""}</span>`;
+
+html+=`<button class="btn-page" ${pagePatient>=pages?"disabled":""} onclick="pageSuivante()">Suivant →</button>`;
+
+pag.innerHTML=html;
+
+}
+
+window.pagePrecedente=function(){
+
+if(pagePatient>1){ pagePatient--; afficherPatientsPage(); }
+
+};
+
+window.pageSuivante=function(){
+
+const pages=Math.max(1,Math.ceil(allPatients.length/PAGE_SIZE));
+
+if(pagePatient<pages){ pagePatient++; afficherPatientsPage(); }
+
+};
+
+// Calcul d'âge depuis la date de naissance (format AAAA-MM-JJ)
+function age(naissance){
+
+if(!naissance) return "-";
+
+const d=new Date(naissance);
+
+if(isNaN(d)) return "-";
+
+const maintenant=new Date();
+
+let a=maintenant.getFullYear()-d.getFullYear();
+
+const m=maintenant.getMonth()-d.getMonth();
+
+if(m<0||(m===0&&maintenant.getDate()<d.getDate())) a--;
+
+return a>=0?a:"-";
+
+}
+
+// Format de date pour les documents Firestore
+function formatDate(valeur){
+
+if(!valeur) return "-";
+
+if(typeof valeur.toDate === "function"){
+
+return valeur.toDate().toLocaleDateString();
+
+}
+
+return escapeHtml(valeur);
 
 }
 

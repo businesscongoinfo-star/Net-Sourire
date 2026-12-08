@@ -1101,3 +1101,39 @@ AMELIORATIONS DESIGN PATIENT
     margin: 0;
   }
 }
+
+/* Pagination liste patients */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 12px 4px;
+  flex-wrap: wrap;
+}
+.btn-page {
+  background: #ffffff;
+  color: #0b2d57;
+  border: 1px solid #cbd5e1;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.btn-page:hover:not(:disabled) {
+  background: #eef2f7;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+.btn-page:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.page-info {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 500;
+  min-width: 120px;
+  text-align: center;
+}

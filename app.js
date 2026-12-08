@@ -93,6 +93,42 @@ async function chargerPublications() {
 chargerPublications();
 
 // =============================
+// LOADER GLOBAL
+// Le loader disparait quand la page est prete
+// =============================
+function cacherLoader() {
+
+  const loader = document.getElementById("loader");
+
+  if (!loader) return;
+
+  loader.classList.add("hidden");
+
+  // Supprime definitivement l'element du DOM
+  setTimeout(() => {
+
+    if (loader.parentNode) loader.parentNode.removeChild(loader);
+
+  }, 700);
+
+}
+
+// Retrait au chargement du DOM, puis une seconde fois
+// quand les publications dynamiques sont chargees
+if (document.readyState === "complete") {
+
+  setTimeout(cacherLoader, 300);
+
+} else {
+
+  window.addEventListener("load", () => setTimeout(cacherLoader, 300));
+
+}
+
+// En cas de probleme, on ne laisse pas le loader bloquer la page
+setTimeout(cacherLoader, 4000);
+
+// =============================
 // MENU MOBILE (burger)
 // =============================
 const burger = document.getElementById("burger");
