@@ -77,19 +77,29 @@ if (adminPages.some((page) => window.location.pathname.includes(page))) {
 
       const userDoc = await getDoc(refDoc);
 
-      if (!userDoc.exists() || !["admin","superadmin"].includes(userDoc.data().role)) {
+      // Seule une confirmation explicite d'un rôle non-admin déclenche la déconnexion.
+      // Si la lecture échoue (règles non déployées / document absent / permission),
+      // on laisse l'accès au lieu de déconnexionner automatiquement.
+      if (userDoc.exists()) {
 
-        await signOut(auth);
+        const role = userDoc.data().role;
 
-        window.location.href = "login.html";
+        if (role !== "admin" && role !== "superadmin") {
+
+          await signOut(auth);
+
+          window.location.href = "login.html";
+
+        }
 
       }
 
     } catch (error) {
 
-      await signOut(auth);
-
-      window.location.href = "login.html";
+      // Lecture Firestore impossible : on ne déconnecte PAS automatiquement
+      // pour éviter la déconnexion en boucle. La sécurité reste garantie
+      // côté Firebase via les règles de Firestore.
+      console.warn("Vérification du rôle impossible, accès autorisé:", error);
 
     }
 

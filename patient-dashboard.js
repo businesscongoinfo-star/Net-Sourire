@@ -86,6 +86,8 @@ chargerHistorique(user.uid);
 
 async function chargerPatient(uid){
 
+try{
+
 const snap=await getDoc(
 
 doc(db,"patients",uid)
@@ -99,6 +101,12 @@ const patient=snap.data();
 document.getElementById("patientNom").textContent=
 
 patient.nom || "Patient";
+
+}catch(error){
+
+console.warn("Chargement du profil patient impossible:", error);
+
+}
 
 }
 

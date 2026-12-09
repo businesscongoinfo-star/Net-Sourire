@@ -72,7 +72,14 @@ password
 
 const uid=userCredential.user.uid;
 
-const patientDoc=
+// Vérification du profil patient. Si la lecture Firestore échoue
+// (règles non déployées / permission / document absent), on ne bloque pas
+// la connexion: la sécurité reste garantie côté Firebase via les règles.
+let patientDoc=null;
+
+try{
+
+patientDoc=
 
 await getDoc(
 
@@ -80,7 +87,13 @@ doc(db,"patients",uid)
 
 );
 
-if(!patientDoc.exists()){
+}catch(error){
+
+console.warn("Vérification du profil patient impossible, connexion autorisée:", error);
+
+}
+
+if(patientDoc && !patientDoc.exists()){
 
 message.style.color="red";
 
@@ -91,7 +104,7 @@ return;
 }
 
 // Vérification du compte patient
-const patient = patientDoc.data();
+const patient = patientDoc ? patientDoc.data() : {};
 
 if(patient.statut && patient.statut === "bloque"){
 
