@@ -495,6 +495,8 @@ if(!tbody) return;
 
 tbody.innerHTML = "";
 
+try{
+
 const q = query(
 collection(db,"patients"),
 orderBy("dateCreation","desc")
@@ -538,6 +540,12 @@ Dossier
 
 });
 
+}catch(error){
+
+console.warn("Chargement des patients récents impossible:", error);
+
+}
+
 }
 
 // ===============================
@@ -551,6 +559,8 @@ const tbody = document.getElementById("tableRendezVous");
 if(!tbody) return;
 
 tbody.innerHTML = "";
+
+try{
 
 const aujourdhui = new Date().toISOString().split("T")[0];
 
@@ -618,6 +628,12 @@ Refuser
 
 });
 
+}catch(error){
+
+console.warn("Chargement des rendez-vous du jour impossible:", error);
+
+}
+
 }
 
 // ===============================
@@ -625,6 +641,8 @@ Refuser
 // ===============================
 
 async function chargerStatistiques(){
+
+try{
 
 const patients = await getDocs(collection(db,"patients"));
 
@@ -647,6 +665,12 @@ if(totalFactures)
 totalFactures.innerHTML = factures.size;
 
 calculerRecettes();
+
+}catch(error){
+
+console.warn("Chargement des statistiques impossible:", error);
+
+}
 
 }
 
@@ -2049,6 +2073,8 @@ if(!tbody) return;
 
 tbody.innerHTML="";
 
+try{
+
 const q=query(
 
 collection(db,"factures"),
@@ -2104,6 +2130,12 @@ Supprimer
 });
 
 calculerRecettes();
+
+}catch(error){
+
+console.warn("Chargement des factures impossible:", error);
+
+}
 
 }
 
