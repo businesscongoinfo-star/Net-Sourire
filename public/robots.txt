@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /$
+Disallow: /patient
+Disallow: /admin
+
+Sitemap: https://net-sourire.vercel.app/sitemap.xml

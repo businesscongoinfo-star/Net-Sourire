@@ -1,29 +1,48 @@
-# Données Firebase / Firestore
-firebase-debug.log
-firestore-debug.log
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
 
-# Variables d'environnement (ne jamais committer les vraies clés)
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Env
 .env
 .env.local
 .env.*.local
 
-# Dépendances
-node_modules/
-npm-debug.log*
-yarn-error.log*
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Firebase / Firestore
+firebase-debug.log
+firestore-debug.log
 
 # Builds
 dist/
 build/
 out/
 
-# Fichiers système
-.DS_Store
+# System
 Thumbs.db
 *.swp
 *.swo
 
-# Éditeurs
+# Editors
 .vscode/
 .idea/
 *.sublime-project
