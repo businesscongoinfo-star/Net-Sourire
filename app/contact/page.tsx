@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { supabaseServer } from '@/lib/supabase';
+import { supabaseServer } from '@/lib/supabase-server';
 import { siteConfig } from '@/lib/config';
 import ContactForm from '@/components/contact/ContactForm';
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { siteConfig } from '@/lib/config';
-import { supabaseServer } from '@/lib/supabase';
+import { supabaseServer } from '@/lib/supabase-server';
 import Hero from '@/components/home/Hero';
 import ServicesPreview from '@/components/home/ServicesPreview';
 import Stats from '@/components/home/Stats';
